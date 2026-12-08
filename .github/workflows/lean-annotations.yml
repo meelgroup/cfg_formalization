@@ -1,0 +1,21 @@
+name: Check Lean annotations
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  source-locations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked Lean files for manuscript source locations
+        shell: bash
+        run: |
+          pattern='\.((la)?tex)([^[:alnum:]_]|$)|\btex[ _-]*lines?\b|\bsections[/\\]|\b(paper|manuscript|latex|tex)[[:space:]]+(source[[:space:]]+)?lines?[[:space:]:#]+[0-9]|\b(PAPER|SOURCE):[[:space:]]*(L|lines?[[:space:]]+)?[0-9]'
+          if git grep -IilE "$pattern" -- '*.lean'; then
+            echo 'Remove manuscript source locations from the listed Lean files.'
+            exit 1
+          else
+            status=$?
+            if [[ $status != 1 ]]; then exit "$status"; fi
+          fi
